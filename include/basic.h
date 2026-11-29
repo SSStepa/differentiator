@@ -171,15 +171,12 @@ const char *const LATEX_TEXT_FILE    = "latexOutFile.tex";
 #define LOGS_START()                                     \
     logs.logFile       = fopen(LOG_FILE,           "a"); \
     logs.graphvizFile  = fopen(GRAPHVIZ_TEXT_FILE, "w"); \
-    logs.latexFile     = fopen(LATEX_TEXT_FILE,    "w"); \
     assert(logs.logFile     );                           \
     assert(logs.graphvizFile);                           \
-    assert(logs.latexFile   );
 
 #define LOG_END()              \
     fclose(logs.logFile     ); \
     fclose(logs.graphvizFile); \
-    fclose(logs.latexFile   );
 
 
 #define LOG_PRINTF(...) \

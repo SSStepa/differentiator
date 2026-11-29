@@ -134,6 +134,127 @@ errorStatus_e (*const diffFuncList[])(binTreeNode_t *inNode, binTreeNode_t **out
     DiffOpAsh,
     DiffOpAch,
     DiffOpAthOrActh,
+    DiffOpAthOrActh,
+};
+
+errorStatus_e TexDumpStart();
+errorStatus_e TexDumpEnd();
+errorStatus_e TexDumpTree(binTreeNode_t *inNode);
+errorStatus_e TexDumpNode(binTreeNode_t *inNode, FILE *latexFile);
+
+errorStatus_e TexOpSum       (binTreeNode_t *inNode, FILE *latexFile);
+errorStatus_e TexOpMult      (binTreeNode_t *inNode, FILE *latexFile);
+errorStatus_e TexOpSub       (binTreeNode_t *inNode, FILE *latexFile);
+errorStatus_e TexOpDiv       (binTreeNode_t *inNode, FILE *latexFile);
+errorStatus_e TexOpDeg       (binTreeNode_t *inNode, FILE *latexFile);
+errorStatus_e TexOpLog       (binTreeNode_t *inNode, FILE *latexFile);
+errorStatus_e TexOpSin       (binTreeNode_t *inNode, FILE *latexFile);
+errorStatus_e TexOpCos       (binTreeNode_t *inNode, FILE *latexFile);
+errorStatus_e TexOpTan       (binTreeNode_t *inNode, FILE *latexFile);
+errorStatus_e TexOpCot       (binTreeNode_t *inNode, FILE *latexFile);
+errorStatus_e TexOpAsin      (binTreeNode_t *inNode, FILE *latexFile);
+errorStatus_e TexOpAcos      (binTreeNode_t *inNode, FILE *latexFile);
+errorStatus_e TexOpAtan      (binTreeNode_t *inNode, FILE *latexFile);
+errorStatus_e TexOpAcot      (binTreeNode_t *inNode, FILE *latexFile);
+errorStatus_e TexOpSh        (binTreeNode_t *inNode, FILE *latexFile);
+errorStatus_e TexOpCh        (binTreeNode_t *inNode, FILE *latexFile);
+errorStatus_e TexOpTh        (binTreeNode_t *inNode, FILE *latexFile);
+errorStatus_e TexOpCth       (binTreeNode_t *inNode, FILE *latexFile);
+errorStatus_e TexOpAsh       (binTreeNode_t *inNode, FILE *latexFile);
+errorStatus_e TexOpAch       (binTreeNode_t *inNode, FILE *latexFile);
+errorStatus_e TexOpAth       (binTreeNode_t *inNode, FILE *latexFile);
+errorStatus_e TexOpActh      (binTreeNode_t *inNode, FILE *latexFile);
+
+errorStatus_e TexDiffOpSum           (binTreeNode_t *inNode);
+errorStatus_e TexDiffOpMult          (binTreeNode_t *inNode);
+errorStatus_e TexDiffOpSub           (binTreeNode_t *inNode);
+errorStatus_e TexDiffOpDiv           (binTreeNode_t *inNode);
+errorStatus_e TexDiffOpDegFuncInC    (binTreeNode_t *inNode);
+errorStatus_e TexDiffOpDegCInFunc    (binTreeNode_t *inNode);
+errorStatus_e TexDiffOpDegFuncInFunc (binTreeNode_t *inNode);
+errorStatus_e TexDiffOpLogBaseC      (binTreeNode_t *inNode);
+errorStatus_e TexDiffOpLogBaseFunc   (binTreeNode_t *inNode);
+errorStatus_e TexDiffOpSin           (binTreeNode_t *inNode, binTreeNode_t *outNode);
+errorStatus_e TexDiffOpCos           (binTreeNode_t *inNode, binTreeNode_t *outNode);
+errorStatus_e TexDiffOpTan           (binTreeNode_t *inNode, binTreeNode_t *outNode);
+errorStatus_e TexDiffOpCot           (binTreeNode_t *inNode, binTreeNode_t *outNode);
+errorStatus_e TexDiffOpAsin          (binTreeNode_t *inNode, binTreeNode_t *outNode);
+errorStatus_e TexDiffOpAcos          (binTreeNode_t *inNode, binTreeNode_t *outNode);
+errorStatus_e TexDiffOpAtan          (binTreeNode_t *inNode, binTreeNode_t *outNode);
+errorStatus_e TexDiffOpAcot          (binTreeNode_t *inNode, binTreeNode_t *outNode);
+errorStatus_e TexDiffOpSh            (binTreeNode_t *inNode, binTreeNode_t *outNode);
+errorStatus_e TexDiffOpCh            (binTreeNode_t *inNode, binTreeNode_t *outNode);
+errorStatus_e TexDiffOpTh            (binTreeNode_t *inNode, binTreeNode_t *outNode);
+errorStatus_e TexDiffOpCth           (binTreeNode_t *inNode, binTreeNode_t *outNode);
+errorStatus_e TexDiffOpAsh           (binTreeNode_t *inNode, binTreeNode_t *outNode);
+errorStatus_e TexDiffOpAch           (binTreeNode_t *inNode, binTreeNode_t *outNode);
+errorStatus_e TexDiffOpAth           (binTreeNode_t *inNode, binTreeNode_t *outNode);
+errorStatus_e TexDiffOpActh          (binTreeNode_t *inNode, binTreeNode_t *outNode);
+
+
+#define TEX(...) fprintf(latexFile, __VA_ARGS__); 
+
+#define GENERATE_CODE_TEX_ONE_ARG_FUNCTION(func, name)                \
+errorStatus_e TexOp ## func(binTreeNode_t *inNode, FILE *latexFile)   \
+{                                                                     \
+    assert(inNode);                                                   \
+    assert(latexFile);                                                \
+                                                                      \
+    TEX("\\" name "({");                                              \
+    TexDumpNode(IN_R, latexFile);                                     \
+    TEX("})");                                                        \
+                                                                      \
+    return OK;                                                        \
+}
+
+#define GENERATE_CODE_TEX_DIFF_ONE_ARG_FUNCTION(func)                           \
+errorStatus_e TexDiffOp ## func(binTreeNode_t *inNode, binTreeNode_t *outNode)  \
+{                                                                               \
+    assert(inNode);                                                             \
+    assert(outNode);                                                            \
+                                                                                \
+    FILE *latexFile = fopen(LATEX_TEXT_FILE, "a");                              \
+    if (!latexFile)                                                             \
+        return $ERR(FILEERR, "PROBLEM WHILE OPENING TEX FILE");                 \
+                                                                                \
+    TEX("$$(");                                                                 \
+    TexDumpNode(inNode, latexFile);                                             \
+    TEX(")' = ");                                                               \
+    TexDumpNode(outNode -> left, latexFile);                                    \
+                                                                                \
+    TEX("\\cdot ({");                                                           \
+    TexDumpNode(IN_R, latexFile);                                               \
+    TEX("})'");                                                                 \
+                                                                                \
+    TEX("$$\n");                                                                \
+                                                                                \
+    fclose(latexFile);                                                          \
+    return OK;                                                                  \
+}
+ 
+errorStatus_e (*const TexFuncList[])(binTreeNode_t *inNode, FILE *latexFile) = {
+    TexOpSum,
+    TexOpMult,
+    TexOpSub,
+    TexOpDiv,
+    TexOpDeg,
+    TexOpLog,
+    TexOpSin,
+    TexOpCos,
+    TexOpTan,
+    TexOpCot,
+    TexOpAsin,
+    TexOpAcos,
+    TexOpAtan,
+    TexOpAcot,
+    TexOpSh,
+    TexOpCh,
+    TexOpTh,
+    TexOpCth,
+    TexOpAsh,
+    TexOpAch,
+    TexOpAth,
+    TexOpActh,
 };
 
 #endif

@@ -22,9 +22,13 @@ errorStatus_e FindDerivative(const char *inFileName)
     binTree_t outTree = {};
     vars_e varToDiff = {};
     RUN_COMMAND(GetVarToDiff(varsExistList, &varToDiff), "PROBLEM WHILE GETTING DIFF VAR");
+    
+    TexDumpStart();
+    TexDumpTree(inTree.data);
 
     RUN_COMMAND(Diff(inTree.data, &outTree.data, varToDiff), "PROBLEM WHILE TRYING TO DERIVATE");
 
+    TexDumpEnd();
     TreeDump(&outTree);
 
     bool isChanged = false;
@@ -177,7 +181,7 @@ errorStatus_e DiffOpDeg(binTreeNode_t *inNode, binTreeNode_t **outNodePtr, vars_
 
     if (T(IN_L) == CONST_T && T(IN_R) == CONST_T) {
         INIT_CONST(0);
-    } // TODO: разбить на простые функции
+    }
     else if (T(IN_R) == CONST_T) {
         RUN_COMMAND(DiffOpDegFuncInC(inNode, outNodePtr, varToDiff), "PROBLEM WHILE DIFF u^c");
     }
@@ -187,6 +191,7 @@ errorStatus_e DiffOpDeg(binTreeNode_t *inNode, binTreeNode_t **outNodePtr, vars_
     else {
         RUN_COMMAND(DiffOpDegFuncInFunc(inNode, outNodePtr, varToDiff), "PROBLEM WHILE DIFF u^v");
     }
+
     return statusCode;
 }
 
@@ -212,6 +217,7 @@ errorStatus_e DiffOpDegCInFunc(binTreeNode_t *inNode, binTreeNode_t **outNodePtr
     assert(inNode);
     assert(outNodePtr);
     errorStatus_e statusCode = OK;
+
     INIT_OP(OP_MULT);
         INIT_SUB_OP(OP_DEG, &OUT_L);
             INIT_SUB_CONST(C(IN_L), &OUT_LL);
@@ -230,6 +236,7 @@ errorStatus_e DiffOpDegFuncInFunc(binTreeNode_t *inNode, binTreeNode_t **outNode
     assert(inNode);
     assert(outNodePtr);
     errorStatus_e statusCode = OK;
+
     INIT_OP(OP_MULT);
         COPY_NODE(&OUT_L);
         INIT_SUB_OP(OP_ADD, &OUT_R);
@@ -259,40 +266,61 @@ errorStatus_e DiffOpLog(binTreeNode_t *inNode, binTreeNode_t **outNodePtr, vars_
         INIT_CONST(0);
     }
     else if (T(IN_L) == CONST_T) {
-        INIT_OP(OP_DIV);
-            DIFF_R(&OUT_L);
-            INIT_SUB_OP(OP_MULT, &OUT_R);
-                COPY_R(&OUT_RL);
-                INIT_SUB_OP(OP_LOG, &OUT_RR);
-                    INIT_SUB_CONST(M_E, &L(OUT_RR));
-                    INIT_SUB_CONST(C(IN_L), &R(OUT_RR));
+        RUN_COMMAND(DiffOpLogBaseC(inNode, outNodePtr, varToDiff), "PROBLEM WHILE DIFF log_c(u)");
     }
     else {
-        INIT_OP(OP_DIV);
-            INIT_SUB_OP(OP_SUB, &OUT_L);
-                INIT_SUB_OP(OP_MULT, &OUT_LL);
-                    INIT_SUB_OP(OP_DIV, &L(OUT_LL));
-                        DIFF_R(&L(L(OUT_LL)));
-                        COPY_R(&R(L(OUT_LL)));
-                    INIT_SUB_OP(OP_LOG, &R(OUT_LL));
-                        INIT_SUB_CONST(M_E, &L(R(OUT_LL)));
-                        COPY_L(&R(R(OUT_LL)));
-                INIT_SUB_OP(OP_MULT, &OUT_LR);
-                    INIT_SUB_OP(OP_DIV, &L(OUT_LR));
-                        DIFF_L(&L(L(OUT_LR)));
-                        COPY_L(&R(L(OUT_LR)));
-                    INIT_SUB_OP(OP_LOG, &R(OUT_LR));
-                        INIT_SUB_CONST(M_E, &L(R(OUT_LR)));
-                        COPY_R(&R(R(OUT_LR)));
-            INIT_SUB_OP(OP_DEG, &OUT_R);
-                INIT_SUB_OP(OP_LOG, &OUT_RL);
-                    INIT_SUB_CONST(M_E, &L(OUT_RL));
-                    COPY_L(&R(OUT_RL));
-                INIT_SUB_CONST(2, &OUT_RR);
+        RUN_COMMAND(DiffOpLogBaseFunc(inNode, outNodePtr, varToDiff), "PROBLEM WHILE DIFF log_v(u)");
     }
     return statusCode;
 }
 
+errorStatus_e DiffOpLogBaseC(binTreeNode_t *inNode, binTreeNode_t **outNodePtr, vars_e varToDiff)
+{
+    assert(inNode);
+    assert(outNodePtr);
+    errorStatus_e statusCode = OK;
+
+    INIT_OP(OP_DIV);
+        DIFF_R(&OUT_L);
+        INIT_SUB_OP(OP_MULT, &OUT_R);
+            COPY_R(&OUT_RL);
+            INIT_SUB_OP(OP_LOG, &OUT_RR);
+                INIT_SUB_CONST(M_E, &L(OUT_RR));
+                INIT_SUB_CONST(C(IN_L), &R(OUT_RR));
+
+    return statusCode;
+}
+
+errorStatus_e DiffOpLogBaseFunc(binTreeNode_t *inNode, binTreeNode_t **outNodePtr, vars_e varToDiff)
+{
+    assert(inNode);
+    assert(outNodePtr);
+    errorStatus_e statusCode = OK;
+
+    INIT_OP(OP_DIV);
+        INIT_SUB_OP(OP_SUB, &OUT_L);
+            INIT_SUB_OP(OP_MULT, &OUT_LL);
+                INIT_SUB_OP(OP_DIV, &L(OUT_LL));
+                    DIFF_R(&L(L(OUT_LL)));
+                    COPY_R(&R(L(OUT_LL)));
+                INIT_SUB_OP(OP_LOG, &R(OUT_LL));
+                    INIT_SUB_CONST(M_E, &L(R(OUT_LL)));
+                    COPY_L(&R(R(OUT_LL)));
+            INIT_SUB_OP(OP_MULT, &OUT_LR);
+                INIT_SUB_OP(OP_DIV, &L(OUT_LR));
+                    DIFF_L(&L(L(OUT_LR)));
+                    COPY_L(&R(L(OUT_LR)));
+                INIT_SUB_OP(OP_LOG, &R(OUT_LR));
+                    INIT_SUB_CONST(M_E, &L(R(OUT_LR)));
+                    COPY_R(&R(R(OUT_LR)));
+        INIT_SUB_OP(OP_DEG, &OUT_R);
+            INIT_SUB_OP(OP_LOG, &OUT_RL);
+                INIT_SUB_CONST(M_E, &L(OUT_RL));
+                COPY_L(&R(OUT_RL));
+            INIT_SUB_CONST(2, &OUT_RR);
+
+    return statusCode;
+}
 // (sin(u))' = cos(u)*u'
 errorStatus_e DiffOpSin(binTreeNode_t *inNode, binTreeNode_t **outNodePtr, vars_e varToDiff)
 {
@@ -725,3 +753,393 @@ errorStatus_e RelocateNode(binTreeNode_t **node, binTreeNode_t *delNode, binTree
 
     return OK;
 }
+
+errorStatus_e TexDumpStart()
+{
+    FILE *latexFile = fopen(LATEX_TEXT_FILE, "w");
+    if (!latexFile)
+        return $ERR(FILEERR, "PROBLEM WHILE OPENING TEX FILE");
+    
+    fprintf(latexFile, "\\documentclass[a4paper, 12pt]{article}\n");
+    fprintf(latexFile, "\\usepackage[utf8]{inputenc}\n");
+    fprintf(latexFile, "\\usepackage[T2A]{fontenc}\n");
+    fprintf(latexFile, "\\usepackage[russian]{babel}\n");
+    fprintf(latexFile, "\\usepackage{amsmath, amssymb, amsfonts}\n");
+    fprintf(latexFile, "\\usepackage[left=2cm, right=2cm, top=2cm, bottom=2cm]{geometry}\n");
+    fprintf(latexFile, "\\begin{document}\n");
+
+    fclose(latexFile);
+
+    return OK;
+}
+
+errorStatus_e TexDumpEnd()
+{
+    FILE *latexFile = fopen(LATEX_TEXT_FILE, "a");
+    fprintf(latexFile, "\\end{document}\n");
+    fclose(latexFile);
+
+    return OK;
+}
+
+errorStatus_e TexDumpTree(binTreeNode_t *inNode)
+{
+    assert(inNode);
+    errorStatus_e statusCode = OK;
+
+    FILE *latexFile = fopen(LATEX_TEXT_FILE, "a");
+    if (!latexFile)
+        return $ERR(FILEERR, "PROBLEM WHILE OPENING TEX FILE");
+    
+    TEX("$$");
+    TexDumpNode(inNode, latexFile);
+    TEX("$$\n");
+    
+    fclose(latexFile);
+
+    return statusCode;
+}
+
+errorStatus_e TexDumpNode(binTreeNode_t *inNode, FILE *latexFile)
+{
+    assert(inNode);
+
+    switch (IN_TYPE)
+    {
+    case CONST_T:
+        TEX("%lg", IN_CONST);
+        return OK;
+    case VAR_T:
+        TEX("%c", VARS[IN_VAR].name);
+        return OK;
+    case OP_T:
+        TexFuncList[IN_OP](inNode, latexFile);
+        return OK;
+    default:
+        return $ERR(WRIN, "UNSUPPORTED NODE TYPE");
+    }
+
+}
+
+errorStatus_e TexOpSum(binTreeNode_t *inNode, FILE *latexFile)
+{
+    assert(inNode);
+    assert(latexFile);
+
+    TexDumpNode(IN_L, latexFile);
+    TEX(" + ");
+    TexDumpNode(IN_R, latexFile);
+
+    return OK;
+}
+
+errorStatus_e TexOpMult(binTreeNode_t *inNode, FILE *latexFile)
+{
+    assert(inNode);
+    assert(latexFile);
+    
+    TexDumpNode(IN_L, latexFile);
+    TEX("\\cdot");
+    TexDumpNode(IN_R, latexFile);
+
+    return OK;
+}
+
+errorStatus_e TexOpSub(binTreeNode_t *inNode, FILE *latexFile)
+{
+    assert(inNode);
+    assert(latexFile);
+    
+    TexDumpNode(IN_L, latexFile);
+    TEX("-");
+    TexDumpNode(IN_R, latexFile);
+
+    return OK;
+}
+
+errorStatus_e TexOpDiv(binTreeNode_t *inNode, FILE *latexFile)
+{
+    assert(inNode);
+    assert(latexFile);
+    
+    TEX("\\frac{");
+    TexDumpNode(IN_L, latexFile);
+    TEX(", ");
+    TexDumpNode(IN_R, latexFile);
+    TEX("}");
+
+    return OK;
+}
+
+errorStatus_e TexOpDeg(binTreeNode_t *inNode, FILE *latexFile)
+{
+    assert(inNode);
+    assert(latexFile);
+    
+    TEX("{");
+    TexDumpNode(IN_L, latexFile);
+    TEX("}^{");
+    TexDumpNode(IN_R, latexFile);
+    TEX("}");
+
+    return OK;
+}
+
+errorStatus_e TexOpLog(binTreeNode_t *inNode, FILE *latexFile)
+{
+    assert(inNode);
+    assert(latexFile);
+    
+    TEX("log_{");
+    TexDumpNode(IN_L, latexFile);
+    TEX("}({");
+    TexDumpNode(IN_R, latexFile);
+    TEX("})");
+
+    return OK;
+}
+
+GENERATE_CODE_TEX_ONE_ARG_FUNCTION(Sin,  "sin");
+GENERATE_CODE_TEX_ONE_ARG_FUNCTION(Cos,  "cos");
+GENERATE_CODE_TEX_ONE_ARG_FUNCTION(Tan,  "tan");
+GENERATE_CODE_TEX_ONE_ARG_FUNCTION(Cot,  "cot");
+GENERATE_CODE_TEX_ONE_ARG_FUNCTION(Asin, "arcsin");
+GENERATE_CODE_TEX_ONE_ARG_FUNCTION(Acos, "arccos");
+GENERATE_CODE_TEX_ONE_ARG_FUNCTION(Atan, "arctan");
+GENERATE_CODE_TEX_ONE_ARG_FUNCTION(Acot, "operatorname{arccot}");
+GENERATE_CODE_TEX_ONE_ARG_FUNCTION(Sh,   "sinh");
+GENERATE_CODE_TEX_ONE_ARG_FUNCTION(Ch,   "cosh");
+GENERATE_CODE_TEX_ONE_ARG_FUNCTION(Th,   "tanh");
+GENERATE_CODE_TEX_ONE_ARG_FUNCTION(Cth,  "coth");
+GENERATE_CODE_TEX_ONE_ARG_FUNCTION(Ash,  "operatorname{arcsinh}");
+GENERATE_CODE_TEX_ONE_ARG_FUNCTION(Ach,  "operatorname{arccosh}");
+GENERATE_CODE_TEX_ONE_ARG_FUNCTION(Ath,  "operatorname{arctanh}");
+GENERATE_CODE_TEX_ONE_ARG_FUNCTION(Acth, "operatorname{arccoth}");
+
+errorStatus_e TexDiffOpSum(binTreeNode_t *inNode)
+{
+    assert(inNode);
+
+    FILE *latexFile = fopen(LATEX_TEXT_FILE, "a");
+    if (!latexFile)
+        return $ERR(FILEERR, "PROBLEM WHILE OPENING TEX FILE");
+
+    TEX("$$(");
+    TexOpSum(inNode, latexFile);
+    TEX(")' = (");
+    TexDumpNode(IN_L, latexFile);
+    TEX(")' + (");
+    TexDumpNode(IN_R, latexFile);
+    TEX(")'$$\n");
+
+    fclose(latexFile);
+    return OK;
+}
+
+errorStatus_e TexDiffOpSub(binTreeNode_t *inNode)
+{
+    assert(inNode);
+
+    FILE *latexFile = fopen(LATEX_TEXT_FILE, "a");
+    if (!latexFile)
+        return $ERR(FILEERR, "PROBLEM WHILE OPENING TEX FILE");
+
+    TEX("$$(");
+    TexOpSub(inNode, latexFile);
+    TEX(")' = (");
+    TexDumpNode(IN_L, latexFile);
+    TEX(")' - (");
+    TexDumpNode(IN_R, latexFile);
+    TEX(")'$$\n");
+
+    fclose(latexFile);
+    return OK;
+}
+
+errorStatus_e TexDiffOpMult(binTreeNode_t *inNode)
+{
+    assert(inNode);
+
+    FILE *latexFile = fopen(LATEX_TEXT_FILE, "a");
+    if (!latexFile)
+        return $ERR(FILEERR, "PROBLEM WHILE OPENING TEX FILE");
+
+    TEX("$$(");
+    TexOpMult(inNode, latexFile);
+    TEX(")' = (");
+    TexDumpNode(IN_L, latexFile);
+    TEX(")' \\cdot ");
+    TexDumpNode(IN_R, latexFile);
+    TEX(" + ");
+    TexDumpNode(IN_L, latexFile);
+    TEX(" \\cdot (");
+    TexDumpNode(IN_R, latexFile);
+    TEX(")'$$\n");
+
+    fclose(latexFile);
+    return OK;
+}
+
+errorStatus_e TexDiffOpDiv(binTreeNode_t *inNode)
+{
+    assert(inNode);
+
+    FILE *latexFile = fopen(LATEX_TEXT_FILE, "a");
+    if (!latexFile)
+        return $ERR(FILEERR, "PROBLEM WHILE OPENING TEX FILE");
+
+    TEX("$$(");
+    TexOpDiv(inNode, latexFile);
+    TEX(")' = \\frac{(");
+    TexDumpNode(IN_L, latexFile);
+    TEX(")' \\cdot ");
+    TexDumpNode(IN_R, latexFile);
+    TEX(" - ");
+    TexDumpNode(IN_L, latexFile);
+    TEX(" \\cdot (");
+    TexDumpNode(IN_R, latexFile);
+    TEX(")'}{(");
+    TexDumpNode(IN_R, latexFile);
+    TEX(")^2}$$\n");
+
+    fclose(latexFile);
+    return OK;
+}
+
+// (u^c)' = c * u^(c - 1) * u'
+errorStatus_e TexDiffOpDegFuncInC(binTreeNode_t *inNode)
+{
+    assert(inNode);
+
+    FILE *latexFile = fopen(LATEX_TEXT_FILE, "a");
+    if (!latexFile)
+        return $ERR(FILEERR, "PROBLEM WHILE OPENING TEX FILE");
+
+    TEX("$$(");
+    TexOpDeg(inNode, latexFile);
+    TEX(")' = ");
+    TexDumpNode(IN_R, latexFile);
+    TEX(" \\cdot (");
+    TexDumpNode(IN_L, latexFile);
+    TEX(")^{");
+    TexDumpNode(IN_R, latexFile);
+    TEX(" - 1} \\cdot (");
+    TexDumpNode(IN_L, latexFile);
+    TEX(")'$$\n");
+
+    fclose(latexFile);
+    return OK;
+}
+
+// (a^v)' = a^v * ln(a) * v'
+errorStatus_e TexDiffOpDegCInFunc(binTreeNode_t *inNode)
+{
+    assert(inNode);
+
+    FILE *latexFile = fopen(LATEX_TEXT_FILE, "a");
+    if (!latexFile)
+        return $ERR(FILEERR, "PROBLEM WHILE OPENING TEX FILE");
+
+    TEX("$$(");
+    TexOpDeg(inNode, latexFile);
+    TEX(")' = ");
+    TexOpDeg(inNode, latexFile);
+    TEX(" \\cdot \\ln(");
+    TexDumpNode(IN_L, latexFile);
+    TEX(") \\cdot (");
+    TexDumpNode(IN_R, latexFile);
+    TEX(")'$$\n");
+
+    fclose(latexFile);
+    return OK;
+}
+
+// (u^v)' = u^v * (v' * ln(u) + (v * u') / u)
+errorStatus_e TexDiffOpDegFuncInFunc(binTreeNode_t *inNode)
+{
+    assert(inNode);
+
+    FILE *latexFile = fopen(LATEX_TEXT_FILE, "a");
+    if (!latexFile)
+        return $ERR(FILEERR, "PROBLEM WHILE OPENING TEX FILE");
+
+    TEX("$$(");
+    TexOpDeg(inNode, latexFile);
+    TEX(")' = ");
+    TexOpDeg(inNode, latexFile);
+    TEX(" \\cdot \\left((");
+    TexDumpNode(IN_R, latexFile);
+    TEX(")' \\cdot \\ln(");
+    TexDumpNode(IN_L, latexFile);
+    TEX(") + \\frac{");
+    TexDumpNode(IN_R, latexFile);
+    TEX(" \\cdot (");
+    TexDumpNode(IN_L, latexFile);
+    TEX(")'}{");
+    TexDumpNode(IN_L, latexFile);
+    TEX("}\\right)$$\n");
+
+    fclose(latexFile);
+    return OK;
+}
+
+// (log_a(v))' = v' / (v * ln(a))
+errorStatus_e TexDiffOpLogBaseC(binTreeNode_t *inNode)
+{
+    assert(inNode);
+
+    FILE *latexFile = fopen(LATEX_TEXT_FILE, "a");
+    if (!latexFile)
+        return $ERR(FILEERR, "PROBLEM WHILE OPENING TEX FILE");
+
+    TEX("$$(");
+    TexOpLog(inNode, latexFile);
+    TEX(")' = \\frac{(");
+    TexDumpNode(IN_R, latexFile);
+    TEX(")'}{");
+    TexDumpNode(IN_R, latexFile);
+    TEX(" \\cdot \\ln(");
+    TexDumpNode(IN_L, latexFile);
+    TEX(")}$$\n");
+
+    fclose(latexFile);
+    return OK;
+}
+
+// (log_u(v))' = (ln(v) / ln(u))'
+errorStatus_e TexDiffOpLogBaseFunc(binTreeNode_t *inNode)
+{
+    assert(inNode);
+
+    FILE *latexFile = fopen(LATEX_TEXT_FILE, "a");
+    if (!latexFile)
+        return $ERR(FILEERR, "PROBLEM WHILE OPENING TEX FILE");
+
+    TEX("$$(");
+    TexOpLog(inNode, latexFile);
+    TEX(")' = \\left(\\frac{\\ln(");
+    TexDumpNode(IN_R, latexFile);
+    TEX(")}{\\ln(");
+    TexDumpNode(IN_L, latexFile);
+    TEX(")}\\right)'$$\n");
+
+    fclose(latexFile);
+    return OK;
+}
+
+GENERATE_CODE_TEX_DIFF_ONE_ARG_FUNCTION(Sin);
+GENERATE_CODE_TEX_DIFF_ONE_ARG_FUNCTION(Cos);
+GENERATE_CODE_TEX_DIFF_ONE_ARG_FUNCTION(Tan);
+GENERATE_CODE_TEX_DIFF_ONE_ARG_FUNCTION(Cot);
+GENERATE_CODE_TEX_DIFF_ONE_ARG_FUNCTION(Asin);
+GENERATE_CODE_TEX_DIFF_ONE_ARG_FUNCTION(Acos);
+GENERATE_CODE_TEX_DIFF_ONE_ARG_FUNCTION(Atan);
+GENERATE_CODE_TEX_DIFF_ONE_ARG_FUNCTION(Acot);
+GENERATE_CODE_TEX_DIFF_ONE_ARG_FUNCTION(Sh);
+GENERATE_CODE_TEX_DIFF_ONE_ARG_FUNCTION(Ch);
+GENERATE_CODE_TEX_DIFF_ONE_ARG_FUNCTION(Th);
+GENERATE_CODE_TEX_DIFF_ONE_ARG_FUNCTION(Cth);
+GENERATE_CODE_TEX_DIFF_ONE_ARG_FUNCTION(Ash);
+GENERATE_CODE_TEX_DIFF_ONE_ARG_FUNCTION(Ach);
+GENERATE_CODE_TEX_DIFF_ONE_ARG_FUNCTION(Ath);
+GENERATE_CODE_TEX_DIFF_ONE_ARG_FUNCTION(Acth);

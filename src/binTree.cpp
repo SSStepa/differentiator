@@ -71,6 +71,8 @@ errorStatus_e TreeDump(const binTree_t *tree)
     return statusCode;
 }
 
+
+
 errorStatus_e OutTreeInfo(const binTree_t *tree, logFiles_t *logs)
 {
     assert(tree);
@@ -86,19 +88,12 @@ errorStatus_e OutTreeInfo(const binTree_t *tree, logFiles_t *logs)
     fprintf(logs -> graphvizFile, "node [shape=Mcircle, style=filled, color=\"#800000\", fillcolor=\"#FF0000\"];\n");
     fprintf(logs -> graphvizFile, "edge [arrowsize=0.8, color=\"#030352\", penwidth=1];\n");
 
-    fprintf(logs -> latexFile, "\\documentclass[a4paper, 12pt]{article}\n");
-    fprintf(logs -> latexFile, "\\usepackage[utf8]{inputenc}\n");
-    fprintf(logs -> latexFile, "\\usepackage[T2A]{fontenc}\n");
-    fprintf(logs -> latexFile, "\\usepackage[russian]{babel}\n");
-    fprintf(logs -> latexFile, "\\usepackage{amsmath, amssymb, amsfonts}\n");
-    fprintf(logs -> latexFile, "\\usepackage[left=2cm, right=2cm, top=2cm, bottom=2cm]{geometry}\n");
-    fprintf(logs -> latexFile, "\\begin{document}\n");
+    
 
     TreeNodeDump(tree -> data, logs);
 
     fprintf(logs -> graphvizFile, "}\n");
 
-    fprintf(logs -> latexFile, "\\end{document}\n");
 
     return statusCode;
 }
