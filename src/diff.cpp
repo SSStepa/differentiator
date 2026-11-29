@@ -27,12 +27,12 @@ errorStatus_e FindDerivative(const char *inFileName)
 
     TreeDump(&outTree);
 
-    bool IsChanged = false;
+    bool isChanged = false;
     do {
-        IsChanged = false;
-        ConstFold(outTree.data);
-        AlgebraSimpl(&outTree.data);
-    } while (IsChanged);
+        isChanged = false;
+        ConstFold(outTree.data, &isChanged);
+        AlgebraSimpl(&outTree.data, &isChanged);
+    } while (isChanged);
 
     TreeDump(&outTree);
 
@@ -177,42 +177,73 @@ errorStatus_e DiffOpDeg(binTreeNode_t *inNode, binTreeNode_t **outNodePtr, vars_
 
     if (T(IN_L) == CONST_T && T(IN_R) == CONST_T) {
         INIT_CONST(0);
-    }
+    } // TODO: разбить на простые функции
     else if (T(IN_R) == CONST_T) {
-        INIT_OP(OP_MULT);
-            INIT_SUB_OP(OP_MULT, &OUT_L);
-                DIFF_L(&OUT_LL);
-                INIT_SUB_CONST(C(IN_R), &OUT_LR);
-            INIT_SUB_OP(OP_DEG, &OUT_R);
-                COPY_L(&OUT_RL);
-                INIT_SUB_CONST(C(IN_R) - 1, &OUT_RR);
+        RUN_COMMAND(DiffOpDegFuncInC(inNode, outNodePtr, varToDiff), "PROBLEM WHILE DIFF u^c");
     }
     else if (T(IN_L) == CONST_T) {
-        INIT_OP(OP_MULT);
-            INIT_SUB_OP(OP_DEG, &OUT_L);
-                INIT_SUB_CONST(C(IN_L), &OUT_LL);
-                COPY_R(&OUT_LR);
-            INIT_SUB_OP(OP_MULT, &OUT_R);
-                DIFF_R(&OUT_RL);
-                INIT_SUB_OP(OP_LOG, &OUT_RR);
-                    INIT_SUB_CONST(M_E, &L(OUT_RR));
-                    INIT_SUB_CONST(C(IN_L), &R(OUT_RR));
-    }
+        RUN_COMMAND(DiffOpDegFuncInC(inNode, outNodePtr, varToDiff), "PROBLEM WHILE DIFF c^u");
+   }
     else {
-        INIT_OP(OP_MULT);
-            COPY_NODE(&OUT_L);
-            INIT_SUB_OP(OP_ADD, &OUT_R);
-                INIT_SUB_OP(OP_MULT, &OUT_RL);
-                    DIFF_R(&L(OUT_RL));
-                    INIT_SUB_OP(OP_LOG, &R(OUT_RL));
-                        INIT_SUB_CONST(M_E, &L(R(OUT_RL)));
-                        COPY_L(&R(R(OUT_RL)));
-                INIT_SUB_OP(OP_DIV, &OUT_RR);
-                    INIT_SUB_OP(OP_MULT, &L(OUT_RR));
-                        COPY_R(&R(L(OUT_RR)));
-                        DIFF_L(&L(L(OUT_RR)));
-                    COPY_L(&R(OUT_RR));
+        RUN_COMMAND(DiffOpDegFuncInFunc(inNode, outNodePtr, varToDiff), "PROBLEM WHILE DIFF u^v");
     }
+    return statusCode;
+}
+
+errorStatus_e DiffOpDegFuncInC(binTreeNode_t *inNode, binTreeNode_t **outNodePtr, vars_e varToDiff)
+{
+    assert(inNode);
+    assert(outNodePtr);
+    errorStatus_e statusCode = OK;
+
+    INIT_OP(OP_MULT);
+        INIT_SUB_OP(OP_MULT, &OUT_L);
+            DIFF_L(&OUT_LL);
+            INIT_SUB_CONST(C(IN_R), &OUT_LR);
+        INIT_SUB_OP(OP_DEG, &OUT_R);
+            COPY_L(&OUT_RL);
+            INIT_SUB_CONST(C(IN_R) - 1, &OUT_RR);
+
+    return statusCode;
+}
+
+errorStatus_e DiffOpDegCInFunc(binTreeNode_t *inNode, binTreeNode_t **outNodePtr, vars_e varToDiff)
+{
+    assert(inNode);
+    assert(outNodePtr);
+    errorStatus_e statusCode = OK;
+    INIT_OP(OP_MULT);
+        INIT_SUB_OP(OP_DEG, &OUT_L);
+            INIT_SUB_CONST(C(IN_L), &OUT_LL);
+            COPY_R(&OUT_LR);
+        INIT_SUB_OP(OP_MULT, &OUT_R);
+            DIFF_R(&OUT_RL);
+            INIT_SUB_OP(OP_LOG, &OUT_RR);
+                INIT_SUB_CONST(M_E, &L(OUT_RR));
+                INIT_SUB_CONST(C(IN_L), &R(OUT_RR));
+ 
+    return statusCode;
+}
+
+errorStatus_e DiffOpDegFuncInFunc(binTreeNode_t *inNode, binTreeNode_t **outNodePtr, vars_e varToDiff)
+{
+    assert(inNode);
+    assert(outNodePtr);
+    errorStatus_e statusCode = OK;
+    INIT_OP(OP_MULT);
+        COPY_NODE(&OUT_L);
+        INIT_SUB_OP(OP_ADD, &OUT_R);
+            INIT_SUB_OP(OP_MULT, &OUT_RL);
+                DIFF_R(&L(OUT_RL));
+                INIT_SUB_OP(OP_LOG, &R(OUT_RL));
+                    INIT_SUB_CONST(M_E, &L(R(OUT_RL)));
+                    COPY_L(&R(R(OUT_RL)));
+            INIT_SUB_OP(OP_DIV, &OUT_RR);
+                INIT_SUB_OP(OP_MULT, &L(OUT_RR));
+                    COPY_R(&R(L(OUT_RR)));
+                    DIFF_L(&L(L(OUT_RR)));
+                COPY_L(&R(OUT_RR)); 
+
     return statusCode;
 }
 
