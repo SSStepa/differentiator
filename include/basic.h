@@ -19,6 +19,72 @@
 #include <direct.h>
 
 // -------------------------------------------------------- Project basic only -----------------------------------------------------------------------------
+// -------------------  DSL --------------------------------------
+
+#define IN_TYPE   ((inNode -> val).nodeType         )
+#define IN_CONST  ((inNode -> val).nodeVal.constVal )
+#define IN_VAR    ((inNode -> val).nodeVal.varVal   )
+#define IN_OP     ((inNode -> val).nodeVal.opVal    )
+#define IN_L      (inNode -> left )
+#define IN_R      (inNode -> right)
+
+#define OUT_TYPE  (((*outNodePtr) -> val).nodeType         )
+#define OUT_CONST (((*outNodePtr) -> val).nodeVal.constVal )
+#define OUT_VAR   (((*outNodePtr) -> val).nodeVal.varVal   )
+#define OUT_OP    (((*outNodePtr) -> val).nodeVal.opVal    )
+#define OUT_L     ((*outNodePtr) -> left )
+#define OUT_R     ((*outNodePtr) -> right)
+#define OUT_LL    (((*outNodePtr) -> left ) -> left )
+#define OUT_LR    (((*outNodePtr) -> left ) -> right)
+#define OUT_RL    (((*outNodePtr) -> right) -> left )
+#define OUT_RR    (((*outNodePtr) -> right) -> right)
+
+#define L(ptr)   ((ptr) -> left)
+#define R(ptr)   ((ptr) -> right)
+#define T(ptr)   (((ptr) -> val).nodeType)
+#define C(ptr)   (((ptr) -> val).nodeVal.constVal)
+#define VAR(ptr) (((ptr) -> val).nodeVal.varVal)
+#define OP(ptr)  (((ptr) -> val).nodeVal.opVal)
+
+#define INIT_CONST(cVal)  binTreeNodeVal_t val = {};     \
+                    val.nodeType         = CONST_T;      \
+                    val.nodeVal.constVal = cVal;         \
+                    RUN_COMMAND(TreeNodeCreate(val, outNodePtr), "PROBLEM WHILE CREATING CONST NODE");
+
+#define INIT_SUB_CONST(cVal, conPtr)                     \
+                    val.nodeType         = CONST_T;      \
+                    val.nodeVal.constVal = cVal;         \
+                    RUN_COMMAND(TreeNodeCreate(val, &conPtr), "PROBLEM WHILE CREATING CONST NODE");
+
+#define INIT_OP(oVal)  binTreeNodeVal_t val = {};     \
+                    val.nodeType         = OP_T;      \
+                    val.nodeVal.opVal    = oVal;      \
+                    RUN_COMMAND(TreeNodeCreate(val, outNodePtr), "PROBLEM WHILE CREATING OP NODE");
+
+#define INIT_SUB_OP(oVal, conPtr)                                 \
+                    val.nodeType         = OP_T;                  \
+                    val.nodeVal.opVal    = oVal;                  \
+                    RUN_COMMAND(TreeNodeCreate(val, &conPtr), "PROBLEM WHILE CREATING OP NODE");
+
+
+#define DIFF_L(conPtr)    RUN_COMMAND(Diff(IN_L, &conPtr, varToDiff, latexFile), "PROBLEM WHILE DIFF FIND");
+#define DIFF_R(conPtr)    RUN_COMMAND(Diff(IN_R, &conPtr, varToDiff, latexFile), "PROBLEM WHILE DIFF FIND");
+
+#define COPY_NODE(conPtr)    RUN_COMMAND(CopyTreeNode(inNode, &conPtr), "PROBLEM WHILE COPYING LEFT SON TO NEW TREE");
+#define COPY_L(conPtr)       RUN_COMMAND(CopyTreeNode(IN_L,   &conPtr), "PROBLEM WHILE COPYING LEFT SON TO NEW TREE");
+#define COPY_R(conPtr)       RUN_COMMAND(CopyTreeNode(IN_R,   &conPtr), "PROBLEM WHILE COPYING LEFT SON TO NEW TREE");
+
+
+#define REPLACE_WITH(val)                  \
+                TreeNodeDelete(node);      \
+                INIT_SUB_CONST(val, *node);
+
+
+#define IS_CONST(val) (val == CONST_T)
+#define IS_VAR(val)   (val == VAR_T)
+
+// -------------------  !DSL --------------------------------------
+
 
 // -------------------------------------------------------------------------------------------------------------------------------------------------------------
 /**
@@ -226,5 +292,7 @@ const int INIT_GETLINE_BUFF = 128;
 /// @param stream [in] file to get chars from
 /// @return length of line or -1 if error
 ssize_t my_getline(char **lineToWritePtr, size_t *buffLen, FILE *stream);
+
+errorStatus_e OpenFile(FILE **file, const char *fileName, const char *Mode);
 
 #endif

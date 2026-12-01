@@ -1,5 +1,4 @@
-#include "../include/diff.h"
-#include "../include/calc.h"
+#include "../include/modes.h"
 
 #include <windows.h>
 
@@ -8,8 +7,10 @@ int main()
     SetConsoleOutputCP(CP_UTF8);
     SetConsoleCP(CP_UTF8);
     
+    srand((unsigned int)time(NULL)); 
+    
     InitLogDir();
-    FindDerivative(0);
+    GetDataAndChooseGameMode(0);
 
     return OK;
 }

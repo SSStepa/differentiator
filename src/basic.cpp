@@ -282,3 +282,16 @@ void SkipSpaces(char **ptrToString)
     while (**ptrToString == ' ' || **ptrToString == '\n' || **ptrToString == '\r' || **ptrToString == '\t')
         (*ptrToString)++;
 }
+
+errorStatus_e OpenFile(FILE **file, const char *fileName, const char *Mode)
+{
+    assert(file);
+    assert(fileName);
+    assert(Mode);
+
+    *file = fopen(fileName, Mode);
+    if (!file)
+        return $ERR(FILEERR, "PROBLEM WHILE OPENING %s FILE", fileName);
+
+    return OK;
+}

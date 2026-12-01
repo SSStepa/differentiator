@@ -1,41 +1,24 @@
 #include "../include/calc.h"
 
-int main()
+errorStatus_e Calc(binTree_t *tree, bool *varsExistList, FILE *latexFile)
 {
-
-    InitLogDir();
-
-    Calc(NULL);
-
-    return 0;
-}
-
-errorStatus_e Calc(const char *inFileName)
-{
+    assert(tree);
+    assert(varsExistList);
     $INFO("starting calculation process");
     errorStatus_e statusCode = OK;
 
-    FILE *inFile = stdin;
-    if (inFileName) {
-        inFile = fopen(inFileName, "r");
-        if (!inFile)
-            return $ERR(WRIN, "NO FILE MATCHING USER INPUT NAME %s", inFileName);
-    }
-    binTree_t tree = {};
-    string_t  str  = {};
-
-    bool   varsExistList[VARS_AMOUNT] = {};
-    double varsList[VARS_AMOUNT]      = {};
-
+    double varsList[VARS_AMOUNT] = {};
     for (int i = 0; i < VARS_AMOUNT; i++)
         varsList[i] = NAN;
 
-    RUN_COMMAND(ReadDataAndCreateTree(&tree, &str, inFile, varsExistList), "PROBLEM WHILE CREATING TREE");
     RUN_COMMAND(AddVarValue(varsList, varsExistList), "PROBLEM WHILE INITING VARS");
 
+    TexCalcStart(tree, varsList, latexFile);
+
     double resVal = NAN;
-    RUN_COMMAND(DoCalcOperations(tree.data, &resVal, varsList), "PROBLEM WHILE CALCULATION");
-    printf(GRN "CALC RESULT" COLOR_RESET ": <%lg>", resVal);
+    RUN_COMMAND(DoCalcOperations(tree -> data, &resVal, varsList), "PROBLEM WHILE CALCULATION");
+
+    TexCalcEnd(resVal, latexFile);
 
     $INFO("ending calculation process");
     return statusCode;
@@ -140,6 +123,8 @@ errorStatus_e DoCalcOperations(binTreeNode_t *node, double *outVal, double* varL
     default:
         break;
     }
+
+    return OK;
 }
 
 errorStatus_e AddVarValue(double *varsList, bool *varsExistList)
@@ -149,7 +134,7 @@ errorStatus_e AddVarValue(double *varsList, bool *varsExistList)
 
     for (int ind = 0; ind < VARS_AMOUNT; ind++) {
         if (varsExistList[ind]) {
-            printf("What val you want %c to have: ", VARS[ind].name);
+            printf("Какое значение будет иметь %c: ", VARS[ind].name);
             if (scanf("%lg", varsList + ind) != 1)
                 return $ERR(WRIN, "INCORRECT USER INPUT WHILR GETTING VAL OF %c", VARS[ind].name);
         }
