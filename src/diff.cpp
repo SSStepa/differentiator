@@ -10,10 +10,12 @@ errorStatus_e FindDerivative(binTree_t *inTree, binTree_t **outTree, vars_e varT
     *outTree = (binTree_t *) calloc(1, sizeof(binTree_t));
     if (!outTree) return $ERR(NOMEM, "NOT ENOUGH MEMORY");
     
+    TEX("будем брать от:\n");
+    TexDumpTree(inTree -> data, latexFile);
+
     RUN_COMMAND(Diff(inTree -> data, &((*outTree) -> data), varToDiff, latexFile), "PROBLEM WHILE TRYING TO DERIVATE");
     TreeDump(*outTree);
 
-    printf("hi\n");
     TEX("Полностью взятая производная:\n");
     TexDumpTree((*outTree) -> data, latexFile);
 
@@ -744,10 +746,6 @@ errorStatus_e ConstFold(binTreeNode_t *inNode, bool *isChanged)
         case OP_DIV:
             if (IsZero(C(IN_R))) return $ERR(WRIN, "DIVISION BY ZERO");
             IN_CONST = C(IN_L) / C(IN_R);
-            break;
-        case OP_LOG:
-            if (C(IN_R) <= 0 || C(IN_L) <= 0 || IsZero(C(IN_L) - 1)) return $ERR(WRIN, "WRONG LOG ARGUMENTS");
-            IN_CONST = log(C(IN_R)) / log(C(IN_L));
             break;
         case OP_DEG:
             IN_CONST = pow(C(IN_L), C(IN_R));

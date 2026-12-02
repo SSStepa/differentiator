@@ -14,10 +14,11 @@ errorStatus_e TexDumpStart(FILE **latexFilePtr)
     TEX("\\usepackage[utf8]{inputenc}\n");
     TEX("\\usepackage[T2A]{fontenc}\n");
     TEX("\\usepackage[russian]{babel}\n");
+    TEX("\\usepackage{breqn}");
     TEX("\\usepackage{amsmath, amssymb, amsfonts}\n");
     TEX("\\usepackage[left=2cm, right=2cm, top=2cm, bottom=2cm]{geometry}\n");
+    TEX("\\usepackage{breqn}\n");
     TEX("\\begin{document}\n");
-
     return OK;
 }
 
@@ -67,9 +68,9 @@ errorStatus_e TexDumpTree(binTreeNode_t *inNode, FILE *latexFile)
     assert(inNode);
     errorStatus_e statusCode = OK;
     
-    TEX("$$");
+    TEX("\\begin{dmath*}");
     TexDumpNode(inNode, latexFile);
-    TEX("$$\n");
+    TEX("\\end{dmath*}\n");
     
     return statusCode;
 }
@@ -205,9 +206,11 @@ errorStatus_e TexDiffConst(binTreeNode_t *inNode, FILE *latexFile)
 
     AddCleverPhrase(latexFile);
 
-    TEX("$$(");
+    TEX("\\begin{dmath*}");
+    TEX("(");
     TexDumpNode(inNode, latexFile);
-    TEX(")' = 0$$");
+    TEX(")' = 0");
+    TEX("\\end{dmath*}");
 
     return OK;
 }
@@ -219,9 +222,11 @@ errorStatus_e TexDiffVar(binTreeNode_t *inNode, FILE *latexFile)
 
     AddCleverPhrase(latexFile);
 
-    TEX("$$(");
+    TEX("\\begin{dmath*}");
+    TEX("(");
     TEX("%c", VARS[IN_VAR].name);
-    TEX(")' = 1$$");
+    TEX(")' = 1");
+    TEX("\\end{dmath*}");
 
     return OK;
 }
@@ -233,13 +238,15 @@ errorStatus_e TexDiffOpSum(binTreeNode_t *inNode, FILE *latexFile)
 
     AddCleverPhrase(latexFile);
 
-    TEX("$$(");
+    TEX("\\begin{dmath*}");
+    TEX("(");
     TexOpSum(inNode, latexFile);
     TEX(")' = (");
     TexDumpNode(IN_L, latexFile);
     TEX(")' + (");
     TexDumpNode(IN_R, latexFile);
-    TEX(")'$$\n");
+    TEX(")'\n");
+    TEX("\\end{dmath*}\n");
 
     return OK;
 }
@@ -251,13 +258,15 @@ errorStatus_e TexDiffOpSub(binTreeNode_t *inNode, FILE *latexFile)
 
     AddCleverPhrase(latexFile);
 
-    TEX("$$(");
+    TEX("\\begin{dmath*}");
+    TEX("(");
     TexOpSub(inNode, latexFile);
     TEX(")' = (");
     TexDumpNode(IN_L, latexFile);
     TEX(")' - (");
     TexDumpNode(IN_R, latexFile);
-    TEX(")'$$\n");
+    TEX(")'\n");
+    TEX("\\end{dmath*}\n");
 
     return OK;
 }
@@ -269,7 +278,8 @@ errorStatus_e TexDiffOpMult(binTreeNode_t *inNode, FILE *latexFile)
 
     AddCleverPhrase(latexFile);
 
-    TEX("$$(");
+    TEX("\\begin{dmath*}\n")
+    TEX("(");
     TexOpMult(inNode, latexFile);
     TEX(")' = (");
     TexDumpNode(IN_L, latexFile);
@@ -279,7 +289,8 @@ errorStatus_e TexDiffOpMult(binTreeNode_t *inNode, FILE *latexFile)
     TexDumpNode(IN_L, latexFile);
     TEX(" \\cdot (");
     TexDumpNode(IN_R, latexFile);
-    TEX(")'$$\n");
+    TEX(")'\n");
+    TEX("\\end{dmath*}\n")
 
     return OK;
 }
@@ -291,7 +302,8 @@ errorStatus_e TexDiffOpDiv(binTreeNode_t *inNode, FILE *latexFile)
 
     AddCleverPhrase(latexFile);
 
-    TEX("$$(");
+    TEX("\\begin{dmath*}\n")
+    TEX("(");
     TexOpDiv(inNode, latexFile);
     TEX(")' = \\frac{(");
     TexDumpNode(IN_L, latexFile);
@@ -303,7 +315,8 @@ errorStatus_e TexDiffOpDiv(binTreeNode_t *inNode, FILE *latexFile)
     TexDumpNode(IN_R, latexFile);
     TEX(")'}{(");
     TexDumpNode(IN_R, latexFile);
-    TEX(")^2}$$\n");
+    TEX(")^2$$\n");
+    TEX("\\end{dmath*}\n")
 
     return OK;
 }
@@ -316,7 +329,8 @@ errorStatus_e TexDiffOpDegFuncInC(binTreeNode_t *inNode, FILE *latexFile)
 
     AddCleverPhrase(latexFile);
 
-    TEX("$$(");
+    TEX("\\begin{dmath*}\n")
+    TEX("(");
     TexOpDeg(inNode, latexFile);
     TEX(")' = ");
     TexDumpNode(IN_R, latexFile);
@@ -326,7 +340,8 @@ errorStatus_e TexDiffOpDegFuncInC(binTreeNode_t *inNode, FILE *latexFile)
     TexDumpNode(IN_R, latexFile);
     TEX(" - 1} \\cdot (");
     TexDumpNode(IN_L, latexFile);
-    TEX(")'$$\n");
+    TEX(")'\n");
+    TEX("\\end{dmath*}\n")
 
     return OK;
 }
@@ -339,7 +354,8 @@ errorStatus_e TexDiffOpDegCInFunc(binTreeNode_t *inNode, FILE *latexFile)
 
     AddCleverPhrase(latexFile);
 
-    TEX("$$(");
+    TEX("\\begin{dmath*}\n")
+    TEX("(");
     TexOpDeg(inNode, latexFile);
     TEX(")' = ");
     TexOpDeg(inNode, latexFile);
@@ -347,7 +363,8 @@ errorStatus_e TexDiffOpDegCInFunc(binTreeNode_t *inNode, FILE *latexFile)
     TexDumpNode(IN_L, latexFile);
     TEX(") \\cdot (");
     TexDumpNode(IN_R, latexFile);
-    TEX(")'$$\n");
+    TEX(")'\n");
+    TEX("\\end{dmath*}\n")
 
     return OK;
 }
@@ -360,7 +377,8 @@ errorStatus_e TexDiffOpDegFuncInFunc(binTreeNode_t *inNode, FILE *latexFile)
 
     AddCleverPhrase(latexFile);
 
-    TEX("$$(");
+    TEX("\\begin{dmath*}\n")
+    TEX("(");
     TexOpDeg(inNode, latexFile);
     TEX(")' = ");
     TexOpDeg(inNode, latexFile);
@@ -374,7 +392,8 @@ errorStatus_e TexDiffOpDegFuncInFunc(binTreeNode_t *inNode, FILE *latexFile)
     TexDumpNode(IN_L, latexFile);
     TEX(")'}{");
     TexDumpNode(IN_L, latexFile);
-    TEX("}\\right)$$\n");
+    TEX("}\\right)\n");
+    TEX("\\end{dmath*}\n")
 
     return OK;
 }
@@ -387,7 +406,8 @@ errorStatus_e TexDiffOpLogBaseC(binTreeNode_t *inNode, FILE *latexFile)
 
     AddCleverPhrase(latexFile);
 
-    TEX("$$(");
+    TEX("\\begin{dmath*}\n")
+    TEX("(");
     TexOpLog(inNode, latexFile);
     TEX(")' = \\frac{(");
     TexDumpNode(IN_R, latexFile);
@@ -395,7 +415,8 @@ errorStatus_e TexDiffOpLogBaseC(binTreeNode_t *inNode, FILE *latexFile)
     TexDumpNode(IN_R, latexFile);
     TEX(" \\cdot \\ln(");
     TexDumpNode(IN_L, latexFile);
-    TEX(")}$$\n");
+    TEX(")}\n");
+    TEX("\\end{dmath*}\n")
 
     return OK;
 }
@@ -408,13 +429,15 @@ errorStatus_e TexDiffOpLogBaseFunc(binTreeNode_t *inNode, FILE *latexFile)
 
     AddCleverPhrase(latexFile);
 
-    TEX("$$(");
+    TEX("\\begin{dmath*}\n")
+    TEX("(");
     TexOpLog(inNode, latexFile);
     TEX(")' = \\left(\\frac{\\ln(");
     TexDumpNode(IN_R, latexFile);
     TEX(")}{\\ln(");
     TexDumpNode(IN_L, latexFile);
-    TEX(")}\\right)'$$\n");
+    TEX(")}\\right)'\n");
+    TEX("\\end{dmath*}\n")
 
     return OK;
 }
@@ -425,7 +448,8 @@ errorStatus_e TexDiffOpOneArgFunc(binTreeNode_t *inNode, binTreeNode_t *outNode,
 
     AddCleverPhrase(latexFile);
 
-    TEX("$$(");
+    TEX("\\begin{dmath*}\n")
+    TEX("(");
     TexDumpNode(inNode, latexFile);
     TEX(")' = ");
     TexDumpNode(outNode -> left, latexFile);
@@ -433,8 +457,7 @@ errorStatus_e TexDiffOpOneArgFunc(binTreeNode_t *inNode, binTreeNode_t *outNode,
     TEX("\\cdot ({");
     TexDumpNode(IN_R, latexFile);
     TEX("})'");
-
-    TEX("$$\n");
+    TEX("\\end{dmath*}\n")
     
     return OK;
 }

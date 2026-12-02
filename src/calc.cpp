@@ -137,6 +137,7 @@ errorStatus_e AddVarValue(double *varsList, bool *varsExistList)
             printf("Какое значение будет иметь %c: ", VARS[ind].name);
             if (scanf("%lg", varsList + ind) != 1)
                 return $ERR(WRIN, "INCORRECT USER INPUT WHILR GETTING VAL OF %c", VARS[ind].name);
+            ClearBuffer();
         }
     }
 
