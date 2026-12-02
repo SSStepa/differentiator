@@ -42,6 +42,8 @@ errorStatus_e TexCalcEnd(double ans, FILE* latexFile);
 
 errorStatus_e TexDumpStart(FILE **latexFilePtr);
 errorStatus_e TexDumpEnd(FILE *latexFile);
+errorStatus_e TexBeginingPage(const char *workName, FILE *latexFile);
+
 errorStatus_e TexDumpTree(binTreeNode_t *inNode, FILE *latexFile);
 errorStatus_e TexDumpNode(binTreeNode_t *inNode, FILE *latexFile);
 

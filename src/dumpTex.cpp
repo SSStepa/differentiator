@@ -42,6 +42,7 @@ errorStatus_e TexCalcStart(binTree_t *tree, double *varsList, FILE* latexFile)
     assert(varsList);
     assert(latexFile);
 
+    TexBeginingPage("Вычисление выражения", latexFile);
     TEX("Вычисляю выражение:\n");
     TexDumpTree(tree -> data, latexFile);
     TEX("С переменными:\n");
@@ -467,6 +468,29 @@ errorStatus_e AddCleverPhrase(FILE *latexFile)
     assert(latexFile);
 
     TEX("%s", OUT_CLEVER_WORDS[rand() % CLEVER_WORDS_AMOUNT]);
+
+    return OK;
+}
+
+errorStatus_e TexBeginingPage(const char *workName, FILE *latexFile)
+{
+    assert(workName);
+    assert(latexFile);
+
+    time_t now = time(NULL);
+    struct tm *t = localtime(&now);
+    char dateStr[11];
+    strftime(dateStr, sizeof(dateStr), "%d.%m.%Y", t);
+
+    TEX("\\begin{titlepage}\n");
+    TEX("\\centering\n");
+    TEX("{\\large МОСКОВСКИЙ ФИЗИКО-ТЕХНИЧЕСКИЙ ИНСТИТУТ}  \\\n");
+    TEX("{\\large ФРКТ}\\\\\n[2cm]\n");
+    TEX("{\\huge\\bfseries %s}\\\\\n[0.5cm]\n", workName);
+    TEX("{\\large Автор: Шикло Степан Сергеевич Б01-611}\\\\\n[1cm]\n");
+    TEX("{\\large %s}\n", dateStr);
+    TEX("\\end{titlepage}\n");
+    TEX("\\newpage\n");
 
     return OK;
 }

@@ -70,6 +70,7 @@ errorStatus_e ModeDiff(binTree_t *inTree, bool *varsExistList, FILE *latexFile)
     binTree_t *outPtr  = 0;
     binTree_t *inPtr   = &inCTree;
 
+    TexBeginingPage("Взятие производной от функции", latexFile);
     for (int i = 0; i < diffAmount; i++) {
         TEX("\\section{Берём %d производную}  \n", i + 1);
         RUN_COMMAND(FindDerivative(inPtr, &outPtr, varToDiff, latexFile), "PROBLEM WHILE DIFF");
@@ -90,6 +91,7 @@ errorStatus_e ModeSeries(binTree_t *inTree, bool *varsExistList, FILE *latexFile
     seriesData_t seriesData = {};
     RUN_COMMAND(CtorSeriesData(&seriesData, inTree, varsExistList), "PROBLEM WHILE USER INPUT");
 
+    TexBeginingPage("Разложение функции в ряд Тейлора", latexFile);
     if (seriesData.membersAmount >= 1) {
        RUN_COMMAND(SeriesDoMath(&seriesData, latexFile), "PROBLEM WHILE COUNTING COEFF");
     }
@@ -175,9 +177,9 @@ errorStatus_e SeriesOutResult(seriesData_t *data, FILE *latexFile)
     size_t fact = 1;
     for (size_t ind = 1; ind <= data -> membersAmount; ind++) {
         fact *= ind;
-        double val = (data -> coeffList)[ind]/fact;
+        double val = ((double) (data -> coeffList)[ind])/fact;
 
-        if (!IsZero(val))
+        if (!IsZero(val)) {
             if (IsZero((data -> dotToSeries)[data -> varToDiff])) {
                 TEX("%c %lg \\cdot x^{%zu}", (val >= 0) ? '+' : '-' , fabs(val), ind);
             } else {
@@ -187,6 +189,7 @@ errorStatus_e SeriesOutResult(seriesData_t *data, FILE *latexFile)
                     (data -> dotToSeries)[data -> varToDiff], 
                     ind);
             }
+        }
     }
     TEX("\\end{dmath*}\n");
 
