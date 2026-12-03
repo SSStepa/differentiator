@@ -169,6 +169,7 @@ errorStatus_e SeriesOutResult(seriesData_t *data, FILE *latexFile)
 {
     assert(data);
     assert(latexFile);
+    errorStatus_e statusCode = OK;
     
     TEX("\\section{В конце концов}");
     TEX("\\begin{dmath*}\n f(%c) = ", VARS[data -> varToDiff].name);
@@ -192,6 +193,15 @@ errorStatus_e SeriesOutResult(seriesData_t *data, FILE *latexFile)
         }
     }
     TEX("\\end{dmath*}\n");
+
+    RUN_COMMAND(BuildGnuplotOut(data), "PROBLEM WITH GNUPLOT");
+
+    TEX("\\section{График функции и разложения}\n");
+    TEX("\\begin{figure}[H]\n");
+    TEX("\\centering\n");
+    TEX("\\includegraphics[width=0.9\\linewidth]{plot.png}\n");
+    TEX("\\caption{Исходная функция, касательная и ряд Тейлора в точке $x_0 = %lg$}\n", data -> dotToSeries[data -> varToDiff]);
+    TEX("\\end{figure}\n");
 
     return OK;
 }
@@ -220,6 +230,74 @@ errorStatus_e GetGameMode(int *inPtr)
 
     if (scanf("%d", inPtr) != 1) return $ERR(WRIN, "INCORRECT USER INPUT");
     ClearBuffer();
+
+    return OK;
+}
+
+errorStatus_e BuildGnuplotOut(seriesData_t *data)
+{
+    assert(data);
+
+    CalcDotsFile(data);
+    
+    double xMin = (data -> dotToSeries)[data -> varToDiff] - 2.0;
+    double xMax = (data -> dotToSeries)[data -> varToDiff] + 2.0;
+
+    FILE *gnuPlotFile = fopen(GNU_PLOT_FILE_NAME, "w");
+    if (!gnuPlotFile) return $ERR(FILEERR, "PROBLEM WHILE OPENING PLOT FILE");
+
+    GNU_PLOT("set terminal pngcairo size 800,500 enhanced font 'Arial,12'\n");
+    GNU_PLOT("set output 'plot.png'\n");
+    GNU_PLOT("set grid\n");
+    GNU_PLOT("set xrange [%lg:%lg]\n", xMax, xMin);
+    GNU_PLOT("set samples 500\n");
+    GNU_PLOT("plot 'points.dat' using 1:2 with lines lw 2 lc rgb 'blue' title 'function', \\\n");
+    GNU_PLOT("     'points.dat' using 1:3 with lines lw 2 lc rgb 'red' title 'first diff', \\\n");
+    GNU_PLOT("     'points.dat' using 1:4 with lines dt 2 lw 2 lc rgb 'green' title 'taylor'\n");
+    fclose(gnuPlotFile);
+    system("wsl gnuplot " GNU_PLOT_FILE_NAME);
+
+    return OK;
+}
+
+errorStatus_e CalcDotsFile(seriesData_t *data)
+{
+    assert(data);
+    errorStatus_e statusCode = OK;
+
+    FILE *dataFile = fopen("points.dat", "w");
+    if (!dataFile) return $ERR(FILEERR, "PROBLEM WITH FILE FOR DOTS");
+
+    double x0 = (data -> dotToSeries)[data -> varToDiff];
+    double xMin = x0 - 2.0;
+    double xMax = x0 + 2.0;
+    int pointsAmount = 500;
+    double step = (xMax - xMin)/pointsAmount;
+
+    double varsValList[VARS_AMOUNT] = {};
+    memcpy(varsValList, data -> dotToSeries, sizeof(varsValList));
+
+    for (double x = xMin; x <= xMax; x += step) {
+        varsValList[data -> varToDiff] = x;
+        double funcVal = 0, diffVal = 0, tailorVal = (data -> coeffList)[0];
+        
+        RUN_COMMAND(DoCalcOperations((data -> treesList)[0] -> data, &funcVal, varsValList), "PROBLEM WHILE COUNTING FUNC VAL");
+        diffVal = (data -> coeffList)[0] +  (data -> coeffList)[1] * (x - x0);
+
+        double fact = 1.0;
+        double xVal = x - x0;
+        double xPow = 1.0;
+        for (int k = 1; k <= data -> membersAmount; k++) {
+            fact *= k;
+            xPow *= xVal;
+            tailorVal += ((data -> coeffList)[k] / fact) * xPow;
+        }
+    
+        if (isfinite(funcVal) && isfinite(diffVal) && isfinite(tailorVal)) {
+            fprintf(dataFile, "%lg %lg %lg %lg\n", x, funcVal, diffVal, tailorVal);
+        }
+    }
+    fclose(dataFile);
 
     return OK;
 }

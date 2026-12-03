@@ -18,6 +18,9 @@ errorStatus_e TexDumpStart(FILE **latexFilePtr)
     TEX("\\usepackage{amsmath, amssymb, amsfonts}\n");
     TEX("\\usepackage[left=2cm, right=2cm, top=2cm, bottom=2cm]{geometry}\n");
     TEX("\\usepackage{breqn}\n");
+    TEX("\\usepackage{graphicx}");
+    TEX("\\usepackage{float}");
+    
     TEX("\\begin{document}\n");
     return OK;
 }

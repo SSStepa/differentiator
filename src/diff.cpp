@@ -751,8 +751,11 @@ errorStatus_e ConstFold(binTreeNode_t *inNode, bool *isChanged)
             IN_CONST = pow(C(IN_L), C(IN_R));
             if (isnan(IN_CONST) || isinf(IN_CONST)) return $ERR(WRIN, "WRONG POW ARGUMENTS");
             break;
+        case OP_LOG:
+            *isChanged = false;
+            return OK;
         default:
-            return $ERR(WRIN, "UNSUPPORTED OPERATION");
+            return OK;
         }
         TreeNodeDelete(&IN_L);
         TreeNodeDelete(&IN_R);

@@ -35,4 +35,7 @@ errorStatus_e DtorSeriesData (seriesData_t *data);
 
 errorStatus_e GetGameMode(int *inChar);
 
+errorStatus_e BuildGnuplotOut(seriesData_t *data);
+errorStatus_e CalcDotsFile(seriesData_t *data);
+
 #endif

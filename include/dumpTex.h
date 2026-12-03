@@ -87,8 +87,10 @@ errorStatus_e TexDiffOpLogBaseFunc   (binTreeNode_t *inNode, FILE *latexFile);
 errorStatus_e TexDiffOpOneArgFunc    (binTreeNode_t *inNode, binTreeNode_t *outNode, FILE *latexFile);
 
 
+#define TEX(...)      fprintf(latexFile  , __VA_ARGS__); 
+#define GNU_PLOT(...) fprintf(gnuPlotFile, __VA_ARGS__);
 
-#define TEX(...) fprintf(latexFile, __VA_ARGS__); 
+#define GNU_PLOT_FILE_NAME "plot.gn"
 
 #define GENERATE_CODE_TEX_ONE_ARG_FUNCTION(func, name)                \
 errorStatus_e TexOp ## func(binTreeNode_t *inNode, FILE *latexFile)   \
