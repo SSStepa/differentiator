@@ -240,8 +240,11 @@ errorStatus_e BuildGnuplotOut(seriesData_t *data)
 
     CalcDotsFile(data);
     
-    double xMin = (data -> dotToSeries)[data -> varToDiff] - 2.0;
-    double xMax = (data -> dotToSeries)[data -> varToDiff] + 2.0;
+    double xMin = (data -> dotToSeries)[data -> varToDiff] - 0.5;
+    double xMax = (data -> dotToSeries)[data -> varToDiff] + 0.5;
+
+    double yMin = (data -> coeffList)[0] - 10.0;
+    double yMax = (data -> coeffList)[0] + 10.0;
 
     FILE *gnuPlotFile = fopen(GNU_PLOT_FILE_NAME, "w");
     if (!gnuPlotFile) return $ERR(FILEERR, "PROBLEM WHILE OPENING PLOT FILE");
@@ -249,7 +252,8 @@ errorStatus_e BuildGnuplotOut(seriesData_t *data)
     GNU_PLOT("set terminal pngcairo size 800,500 enhanced font 'Arial,12'\n");
     GNU_PLOT("set output 'plot.png'\n");
     GNU_PLOT("set grid\n");
-    GNU_PLOT("set xrange [%lg:%lg]\n", xMax, xMin);
+    GNU_PLOT("set xrange [%lg:%lg]\n", xMin, xMax);
+    GNU_PLOT("set yrange [%lg:%lg]\n", yMin, yMax);
     GNU_PLOT("set samples 500\n");
     GNU_PLOT("plot 'points.dat' using 1:2 with lines lw 2 lc rgb 'blue' title 'function', \\\n");
     GNU_PLOT("     'points.dat' using 1:3 with lines lw 2 lc rgb 'red' title 'first diff', \\\n");

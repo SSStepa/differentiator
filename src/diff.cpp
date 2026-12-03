@@ -14,13 +14,13 @@ errorStatus_e FindDerivative(binTree_t *inTree, binTree_t **outTree, vars_e varT
     TexDumpTree(inTree -> data, latexFile);
 
     RUN_COMMAND(Diff(inTree -> data, &((*outTree) -> data), varToDiff, latexFile), "PROBLEM WHILE TRYING TO DERIVATE");
-    TreeDump(*outTree);
+    // TreeDump(*outTree);
 
     TEX("Полностью взятая производная:\n");
     TexDumpTree((*outTree) -> data, latexFile);
 
     RUN_COMMAND(OptimizeTree(*outTree), "PROBLEM WHILE OPTIMIZATION");
-    TreeDump(*outTree);
+    // TreeDump(*outTree);
 
     TEX("Чуть-чуть упростим выражение сделав его более читаемым (преобразования слишком просты и очевидны чтобы их пояснять):\n")
     TexDumpTree((*outTree) -> data, latexFile);
@@ -753,7 +753,7 @@ errorStatus_e ConstFold(binTreeNode_t *inNode, bool *isChanged)
             break;
         case OP_LOG:
             *isChanged = false;
-            return OK;
+            return OK;  
         default:
             return OK;
         }

@@ -20,7 +20,7 @@ errorStatus_e TexDumpStart(FILE **latexFilePtr)
     TEX("\\usepackage{breqn}\n");
     TEX("\\usepackage{graphicx}");
     TEX("\\usepackage{float}");
-    
+
     TEX("\\begin{document}\n");
     return OK;
 }
@@ -33,7 +33,7 @@ errorStatus_e TexDumpEnd(FILE *latexFile)
 
     fclose(latexFile);
 
-    system("wsl pdflatex latexOutFile.tex");
+    system("wsl pdflatex -interaction=batchmode latexOutFile.tex");
     system("code latexOutFile.pdf");
 
     return OK;
